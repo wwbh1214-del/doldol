@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guestbook - my space</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .guestbook-container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,118,168,0.08); /* Using var(--text-blue-dark) with opacity */
+            margin: 40px auto;
+            animation: fade-in 0.6s ease-out forwards;
+        }
+        .gb-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .gb-title {
+            color: var(--text-blue-dark);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .back-btn {
+            text-decoration: none;
+            color: var(--text-gray);
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+        .back-btn:hover {
+            color: var(--text-blue-dark);
+        }
+        .gb-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 40px;
+            background: var(--bg-light-blue);
+            padding: 25px;
+            border-radius: 15px;
+        }
+        .gb-input-row {
+            display: flex;
+            gap: 15px;
+        }
+        .gb-form input, .gb-form textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .gb-form input:focus, .gb-form textarea:focus {
+            outline: none;
+            border-color: var(--text-blue-light);
+            box-shadow: 0 0 10px rgba(82, 169, 205, 0.2);
+        }
+        .gb-form textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        .gb-btn {
+            align-self: flex-end;
+            padding: 14px 35px;
+            background: var(--text-blue-dark);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .gb-btn:hover {
+            background: var(--text-blue-light);
+            transform: translateY(-2px);
+        }
+        .gb-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .gb-item {
+            background: #fdfdfd;
+            border: 1px solid #eeeeee;
+            padding: 25px;
+            border-radius: 15px;
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .gb-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .gb-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .gb-item-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-blue-dark);
+        }
+        .gb-item-date {
+            font-size: 0.85rem;
+            color: #999;
+        }
+        .gb-item-text {
+            color: var(--text-dark);
+            line-height: 1.6;
+            white-space: pre-wrap;
+            font-size: 1rem;
+        }
+        @keyframes fade-in {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 600px) {
+            .guestbook-container { padding: 25px; margin: 20px auto; }
+            .gb-input-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body style="align-items: flex-start; padding-top: 5vh; min-height: 100vh;">
+    <div class="guestbook-container">
+        <div class="gb-header">
+            <h1 class="gb-title">Guestbook</h1>
+            <a href="index.html" class="back-btn">← 뒤로 가기</a>
+        </div>
+        
+        <form class="gb-form" id="gbForm">
+            <div class="gb-input-row">
+                <input type="text" id="gbName" placeholder="작성자 이름" required>
+            </div>
+            <textarea id="gbMessage" placeholder="따뜻한 방명록을 남겨주세요!" required></textarea>
+            <button type="submit" class="gb-btn">방명록 남기기</button>
+        </form>
+
+        <ul class="gb-list" id="gbList">
+            <!-- Messages load here dynamically -->
+        </ul>
+    </div>
+
+    <script>
+        const form = document.getElementById('gbForm');
+        const nameInput = document.getElementById('gbName');
+        const messageInput = document.getElementById('gbMessage');
+        const list = document.getElementById('gbList');
+
+        // Load initially
+        let entries = JSON.parse(localStorage.getItem('guestbook_entries')) || [];
+        renderList();
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newEntry = {
+                id: Date.now(),
+                name: nameInput.value,
+                message: messageInput.value,
+                date: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+            };
+            entries.unshift(newEntry);
+            localStorage.setItem('guestbook_entries', JSON.stringify(entries));
+            nameInput.value = '';
+            messageInput.value = '';
+            renderList();
+        });
+
+        function renderList() {
+            list.innerHTML = '';
+            if (entries.length === 0) {
+                list.innerHTML = '<li style="text-align:center; color:#999; padding:40px; font-size: 1.1rem; background: #fdfdfd; border-radius: 15px; border: 1px dashed #ddd;">아직 작성된 방명록이 없습니다. 첫 번째 방명록을 남겨보세요!</li>';
+                return;
+            }
+            entries.forEach(entry => {
+                const li = document.createElement('li');
+                li.className = 'gb-item';
+                li.innerHTML = `
+                    <div class="gb-item-header">
+                        <span class="gb-item-name">${escapeHTML(entry.name)}</span>
+                        <span class="gb-item-date">${entry.date}</span>
+                    </div>
+                    <div class="gb-item-text">${escapeHTML(entry.message)}</div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // prevent XSS
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag])
+            );
+        }
+    </script>
+</body>
+</html>

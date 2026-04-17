@@ -1,0 +1,218 @@
+:root {
+    --bg-light-blue: #e0f6fc;
+    --text-blue-dark: #0076a8;
+    --text-blue-light: #52a9cd;
+    --text-dark: #333333;
+    --text-gray: #666666;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: 'Montserrat', 'Noto Sans KR', sans-serif;
+    /* Two-tone background matching the image layout */
+    background: linear-gradient(to bottom, var(--bg-light-blue) 62vh, #ffffff 62vh);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+}
+
+.container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1200px;
+    padding: 0 40px;
+    margin-top: -5vh;
+    /* Slight adjustments to align with the background split */
+    position: relative;
+    gap: 40px;
+}
+
+.text-section {
+    flex: 0 0 350px;
+    z-index: 10;
+    animation: fade-in-left 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.title {
+    font-size: 3.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    letter-spacing: -0.5px;
+}
+
+.title-main {
+    color: var(--text-blue-dark);
+    font-weight: 700;
+}
+
+.title-sub {
+    color: var(--text-blue-light);
+    font-weight: 400;
+    font-size: 2.2rem;
+}
+
+.info-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.info-list li {
+    display: flex;
+    align-items: center;
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+
+.info-list .label {
+    font-weight: 700;
+    color: var(--text-dark);
+    width: 85px;
+    /* Fixed width to align the pipes */
+}
+
+.info-list .value {
+    color: var(--text-gray);
+    font-weight: 400;
+}
+
+.image-section {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+    position: relative;
+    z-index: 5;
+    animation: fade-in-right 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.image-wrapper {
+    position: relative;
+    display: inline-block;
+    max-width: 110%;
+    width: 110%;
+    margin-right: -5%;
+    filter: drop-shadow(-10px 20px 30px rgba(0, 0, 0, 0.08));
+    transition: transform 0.3s ease;
+}
+
+.image-wrapper:hover {
+    transform: translateY(-5px);
+}
+
+.image-wrapper img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+/* Clickable Areas */
+.click-area {
+    position: absolute;
+    cursor: pointer;
+    border-radius: 8px;
+    z-index: 10;
+    transition: background 0.3s;
+    border: 2px dashed rgba(255, 0, 0, 0.5);
+    /* 클릭 영역 위치를 쉽게 맞추실 수 있도록 임시로 빨간 점선을 켰습니다 */
+}
+
+.click-area:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.cat-area {
+    width: 15%;
+    height: 15%;
+    bottom: 50%;
+    right: 30%;
+}
+
+.towel-area {
+    width: 9%;
+    height: 8%;
+    top: 36%;
+    left: 27%;
+}
+
+@keyframes fade-in-left {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fade-in-right {
+    0% {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive constraints */
+@media (max-width: 900px) {
+    body {
+        background: var(--bg-light-blue);
+        align-items: flex-start;
+        padding-top: 50px;
+    }
+
+    .container {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        margin-top: 0;
+    }
+
+    .text-section {
+        flex: 1;
+        margin-bottom: 30px;
+    }
+
+    .title {
+        justify-content: center;
+    }
+
+    .info-list li {
+        justify-content: center;
+    }
+
+    .info-list .label {
+        width: auto;
+        margin-right: 15px;
+    }
+
+    .image-section {
+        justify-content: center;
+    }
+
+    .image-section img {
+        margin-right: 0;
+        max-width: 100%;
+        width: 100%;
+    }
+}
